@@ -1,0 +1,133 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ddc-onset-infer"
+dynamic = ["version"]
+description = "Inference-only music onset detection -- the Dance Dance Convolution onset CNN in PyTorch"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Chris Donahue" },
+]
+maintainers = [
+    { name = "openmirlab" },
+]
+keywords = [
+    "music",
+    "onset-detection",
+    "music-information-retrieval",
+    "audio",
+    "mir",
+    "deep-learning",
+    "pytorch",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+# --- Dependency policy (constitution article 3) -------------------------------------------
+# Upstream shipped `install_requires=["numpy", "torch>=1.9.0"]` -- floor-only, no ceilings --
+# and is DEAD (single-day git history 2023-09-22, no releases), so openmirlab now owns keeping
+# this working across torch/numpy upgrades. Floors and the tested ceiling below are set from
+# actually installing and running the model, not guessed. See CLAUDE.md "Version guardianship"
+# for the maintenance contract and how to raise the ceiling.
+dependencies = [
+    # torch>=2.0 is the org floor. The model uses only long-stable torch surface
+    # (nn.Conv2d/Linear/MaxPool2d, F.pad/relu/one_hot, torch.fft.rfft, torch.sigmoid) with no
+    # deprecated calls, so no upper cap is imposed -- but it is verified working only through
+    # the version noted here. Tested working: torch 2.13.0 (CPU) on Python 3.13, exact-match
+    # against upstream's own regression fixture. Re-verify tests/test_regression.py before
+    # assuming a much newer major line still matches.
+    "torch>=2.0",
+    # numpy 2.x is mandatory (org floor). >=2.2.6 is the newest 2.x line still compatible with
+    # requires-python>=3.10 (numpy>=2.3 needs Python>=3.11, >=2.5 needs Python>=3.12 --
+    # constitution article 3's numpy/Python-floor trap). Verified: the code uses only stable
+    # numpy surface (np.convolve, np.hamming, np.greater_equal, np.float32, ndarray ops) with
+    # no removed-alias (np.float/np.int/np.bool) usage.
+    "numpy>=2.2.6",
+    # scipy is CORE, not optional: find_peaks() -- the peak-picking every onset call runs
+    # through -- uses scipy.signal.argrelextrema. >=1.13 is the first scipy line with numpy 2
+    # support (and is compatible with Python 3.10). argrelextrema is ancient/stable API, so no
+    # upper cap.
+    "scipy>=1.13",
+]
+
+[project.optional-dependencies]
+# Automatic resampling for audio that isn't already 44.1kHz. Kept OUT of the core install on
+# purpose: resampy pulls in numba/llvmlite (the resolver-backtrack trap in constitution
+# article 3). Audio already at 44.1kHz mono -- the model's native rate -- never needs this.
+resample = ["resampy>=0.4.2"]
+# Audio-file reading for the CLI only. The importable API takes numpy arrays and needs no
+# audio reader, so soundfile stays out of core.
+cli = ["soundfile>=0.12.1"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "soundfile>=0.12.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/openmirlab/ddc-onset-infer"
+Repository = "https://github.com/openmirlab/ddc-onset-infer"
+"Original Repository" = "https://github.com/chrisdonahue/ddc_onset"
+"Original Research" = "https://arxiv.org/abs/1703.06891"
+"Bug Reports" = "https://github.com/openmirlab/ddc-onset-infer/issues"
+
+[project.scripts]
+ddc-onset-infer = "ddc_onset_infer.cli:main"
+
+[tool.hatch.version]
+path = "src/ddc_onset_infer/__about__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ddc_onset_infer"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/ddc_onset_infer/**/*.py",
+    "src/ddc_onset_infer/weights/*.bin",
+    "src/ddc_onset_infer/config/checkpoints.toml",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
+
+[tool.hatch.build]
+# The bundled weights and checkpoint config must ship in the wheel, not just the sdist.
+include = [
+    "src/ddc_onset_infer/**/*.py",
+    "src/ddc_onset_infer/weights/*.bin",
+    "src/ddc_onset_infer/config/checkpoints.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "soundfile>=0.12.1",
+]
