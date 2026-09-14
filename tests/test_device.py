@@ -65,6 +65,11 @@ def test_unrecognized_device_raises_value_error():
         resolve_device("gpu")
 
 
+def test_explicit_mps_uses_unrecognized_device_rejection():
+    with pytest.raises(ValueError, match="unrecognized device"):
+        resolve_device("mps")
+
+
 def test_session_construction_rejects_unhonorable_device(monkeypatch):
     """A session can never exist on a device that cannot be honored -- the check fires at
     construction (mirrors skey's KeySession)."""
