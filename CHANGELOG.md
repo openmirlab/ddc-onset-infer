@@ -2,6 +2,17 @@
 
 All notable changes to `ddc-onset-infer` are documented here.
 
+## [Unreleased]
+
+### Fixed
+- `DDCOnsetSession.close()` now permanently closes the session, including on context exit;
+  use `release()` when models should be unloaded and loaded again later. Closed sessions
+  reject `load()` and context re-entry before model construction.
+- Failed or interrupted loads now clear owned model references, report `"failed"`, preserve
+  the original exception, and permit retry. Successful loading remains load-once.
+- Added committed CPU parity fixtures across all difficulty settings on real percussion
+  and exact silence, with numerical-environment guards and checkpoint provenance.
+
 ## [0.1.0] - 2026-07-20
 
 Initial openmirlab adoption of [chrisdonahue/ddc_onset](https://github.com/chrisdonahue/ddc_onset)

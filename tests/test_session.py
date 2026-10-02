@@ -152,11 +152,13 @@ def test_close_is_terminal_and_idempotent(monkeypatch, initially_loaded):
     if initially_loaded:
         session.load()
     before_close = calls["n"]
+    cache_before = session.cache_info()
     session.close()
     session.close()
     session.release()
     assert session.status == "closed"
     _assert_no_models(session)
+    assert session.cache_info() == cache_before
     with pytest.raises(RuntimeError, match="closed"):
         session.load()
     with pytest.raises(RuntimeError, match="closed"):
@@ -201,6 +203,7 @@ def test_failed_load_cleans_owned_references_and_can_retry(monkeypatch, error_ty
             # Simulate partial ownership before construction fails; none may survive.
             session._extract = object()
             session._normalize = object()
+            session._place = object()
             raise failure
         return real(device)
 

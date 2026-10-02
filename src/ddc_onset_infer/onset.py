@@ -136,6 +136,8 @@ class DDCOnsetSession:
         self._normalize: Optional[SpectrogramNormalizer] = None
         self._place: Optional[PlacementCNN] = None
         self._released = False
+        self._failed = False
+        self._closed = False
 
     @property
     def loaded(self) -> bool:
@@ -144,15 +146,27 @@ class DDCOnsetSession:
 
     @property
     def status(self) -> str:
-        """Lifecycle state: ``"unloaded"``, ``"loaded"``, or ``"released"``."""
+        """Lifecycle: unloaded, loaded, released, failed, or terminal closed."""
+        if self._closed:
+            return "closed"
+        if self._failed:
+            return "failed"
         if self.loaded:
             return "loaded"
         return "released" if self._released else "unloaded"
 
     def load(self) -> "DDCOnsetSession":
-        """Construct the model components on the session's device. Idempotent."""
+        """Load once, or retry a failed/released session; closed sessions cannot reopen."""
+        if self._closed:
+            raise RuntimeError("DDCOnsetSession is closed: create a new session to load models.")
         if not self.loaded:
-            self._extract, self._normalize, self._place = _construct_models(self.device)
+            try:
+                self._extract, self._normalize, self._place = _construct_models(self.device)
+            except BaseException:
+                self.release()
+                self._failed = True
+                raise
+            self._failed = False
             self._released = False
         return self
 
@@ -213,15 +227,17 @@ class DDCOnsetSession:
     def release(self) -> None:
         """Drop the model-component references so they can be garbage-collected.
 
-        The session can be reloaded afterwards with ``load()``.
+        The session can be reloaded with ``load()`` unless it has been closed.
         """
         self._extract = None
         self._normalize = None
         self._place = None
         self._released = True
+        self._failed = False
 
     def close(self) -> None:
-        """Idempotent alias for ``release()`` -- backs the context manager."""
+        """Drop model references and permanently close the session. Idempotent."""
+        self._closed = True
         self.release()
 
     def __enter__(self) -> "DDCOnsetSession":
