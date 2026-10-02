@@ -1,7 +1,7 @@
 """Capture/check exact CPU lifecycle parity with source, input and weight provenance.
 
-Run with PYTHONPATH=src python tools/lifecycle_baseline.py --record BEFORE runtime edits;
-subsequent runs omit --record. Float comparisons require the recorded environment.
+Record with --record --source-commit ORIGINAL_COMMIT in a clean checkout before runtime
+edits; subsequent runs omit both flags. Float comparisons require the recorded environment.
 Reads: public DDC facade · checkpoints · soundfile · numpy · torch · scipy.
 """
 
@@ -66,7 +66,8 @@ def capture():
                 dtype=np.float64) / 100.0
     metadata = dict(environment=environment(), inputs=inputs,
                     source_commit=subprocess.check_output(
-                        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+                        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+                    if (ROOT / ".git").exists() else None,
                     source_sha256={str(p.relative_to(ROOT)): digest(p)
                                    for p in sorted((ROOT / "src").rglob("*.py"))},
                     input_file_sha256=digest(ROOT / "tests/drums_8s.wav"),
@@ -103,8 +104,15 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--source-commit", help="full original source commit required to record")
     args = parser.parse_args()
     if args.record:
+        if not args.source_commit or not (ROOT / ".git").exists():
+            parser.error("--record requires --source-commit and a clean original Git checkout")
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+        if head != args.source_commit or dirty:
+            parser.error("--record requires clean Git source matching --source-commit exactly")
         arrays, metadata = capture()
         np.savez_compressed(FIXTURE.with_suffix(".npz"), **arrays)
         FIXTURE.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n")

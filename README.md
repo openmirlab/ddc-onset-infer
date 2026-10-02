@@ -271,6 +271,11 @@ CPU lifecycle parity is also guarded by `pytest tests/test_lifecycle_baseline.py
 compares all five difficulties on the real drum fixture and equal-length silence, skipping
 exact floating-point checks when the recorded numerical environment differs.
 
+GitHub CI runs tests, lint, wheel-from-sdist builds, and installed-wheel inference on
+Python 3.10–3.13 with CPU Torch. Source archives include the tests, fixtures, and verification
+tools; wheels contain the runtime and bundled model data. Failed CI runs retain dependency
+versions, Torch environment details, and pytest results for numerical-regression diagnosis.
+
 ---
 
 ## License

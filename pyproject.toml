@@ -64,6 +64,8 @@ dependencies = [
     # support (and is compatible with Python 3.10). argrelextrema is ancient/stable API, so no
     # upper cap.
     "scipy>=1.13",
+    # checkpoints.py uses the stdlib tomllib API, available from Python 3.11.
+    "tomli>=2.0; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]
@@ -105,6 +107,9 @@ include = [
     "/LICENSE",
     "/CHANGELOG.md",
     "/pyproject.toml",
+    "/CLAUDE.md",
+    "/tests",
+    "/tools",
 ]
 
 [tool.hatch.build]

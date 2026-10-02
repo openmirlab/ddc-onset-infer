@@ -189,9 +189,33 @@ python -m build                                   # wheel built from the sdist
 ```
 
 To deliberately record a new baseline, run
-`PYTHONPATH=src python tools/lifecycle_baseline.py --record` on the original implementation
-before edits; review provenance and commit fixtures
+`PYTHONPATH=src python tools/lifecycle_baseline.py --record --source-commit ORIGINAL_COMMIT`
+in a clean original Git checkout before edits; review provenance and commit fixtures
 before changing runtime code. Never regenerate merely to make a failing parity test pass.
 
 The 2026-10-02 lifecycle repair checked `openmirlab-skills/plugins` for `ddc[-_]onset` and
 `DDCOnset`: no corresponding public skills entry existed, so none needed updating.
+
+## Continuous verification and source archives
+
+`.github/workflows/test.yml` runs on pull requests and pushes to main with read-only
+permissions and Python 3.10–3.13. It installs CPU Torch first, then `.[dev]` without an
+upgrade request; an explicit CUDA-build assertion catches accidental resolver replacement.
+Each version runs pytest, ruff, `python -m build` (wheel from sdist), reinstalls that wheel,
+and executes `tools/installed_smoke.py` from outside the checkout against the real drum
+fixture and exact silence. Failed jobs upload dependency versions, Torch environment details,
+and pytest results; investigate differences before changing the existing numerical bounds.
+
+Python 3.10 requires the conditional core `tomli` dependency for checkpoint configuration;
+3.11+ uses stdlib `tomllib`. Source archives include tests, fixtures, tools, and this file
+so verification can run after extraction; wheel runtime contents are unchanged. Archive
+replay allows absent Git provenance for the new run, while the committed fixture preserves
+the original source identity. Recording requires a clean Git checkout and an explicitly
+matching full `--source-commit`; it is rejected outside Git.
+
+To reproduce the installed-wheel smoke after installing the wheel plus the `cli` extra:
+
+```bash
+cd /tmp
+python /path/to/ddc-onset-infer/tools/installed_smoke.py /path/to/ddc-onset-infer/tests/drums_8s.wav
+```
