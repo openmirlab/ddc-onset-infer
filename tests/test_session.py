@@ -83,12 +83,14 @@ def test_detect_after_release_raises():
         session.detect_onsets(_synthetic_audio(), SR)
 
 
-def test_context_manager_loads_and_releases():
+def test_context_manager_loads_and_closes():
     with DDCOnsetSession(device="cpu") as session:
         assert session.loaded
         session.infer(_synthetic_audio(), SR)
     assert not session.loaded
-    assert session.status == "released"
+    assert session.status == "closed"
+    with pytest.raises(RuntimeError, match="closed"):
+        session.load()
 
 
 def test_session_reloadable_after_release(monkeypatch):
@@ -133,3 +135,88 @@ def test_multichannel_rejected():
     session = DDCOnsetSession(device="cpu").load()
     with pytest.raises(ValueError, match="mono"):
         session.infer(np.zeros((SR, 2), dtype=np.float32), SR)
+
+
+def _assert_no_models(session):
+    assert session._extract is None
+    assert session._normalize is None
+    assert session._place is None
+    assert not session.loaded
+
+
+@pytest.mark.parametrize("initially_loaded", [False, True])
+def test_close_is_terminal_and_idempotent(monkeypatch, initially_loaded):
+    calls = _count_construct(monkeypatch)
+    session = DDCOnsetSession(device="cpu")
+    assert calls["n"] == 0, "construction must remain lazy"
+    if initially_loaded:
+        session.load()
+    before_close = calls["n"]
+    session.close()
+    session.close()
+    session.release()
+    assert session.status == "closed"
+    _assert_no_models(session)
+    with pytest.raises(RuntimeError, match="closed"):
+        session.load()
+    with pytest.raises(RuntimeError, match="closed"):
+        with session:
+            pytest.fail("a closed session must not enter a context")
+    assert calls["n"] == before_close, "closed guard must run before construction"
+    for infer in (session.infer, session.detect_onsets):
+        with pytest.raises(RuntimeError, match="not loaded"):
+            infer(_synthetic_audio(), SR)
+    assert calls["n"] == before_close
+
+
+def test_context_body_error_closes_session():
+    session = DDCOnsetSession(device="cpu")
+    error = ValueError("body failed")
+    with pytest.raises(ValueError) as caught:
+        with session:
+            raise error
+    assert caught.value is error
+    assert session.status == "closed"
+    _assert_no_models(session)
+    with pytest.raises(RuntimeError, match="closed"):
+        session.load()
+
+
+@pytest.mark.parametrize("error_type", [RuntimeError, KeyboardInterrupt])
+@pytest.mark.parametrize("initially_released", [False, True])
+def test_failed_load_cleans_owned_references_and_can_retry(monkeypatch, error_type,
+                                                          initially_released):
+    session = DDCOnsetSession(device="cpu")
+    if initially_released:
+        session.load()
+        session.release()
+    calls = 0
+    real = onset_mod._construct_models
+    failure = error_type("construction interrupted")
+
+    def fail_once(device):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            # Simulate partial ownership before construction fails; none may survive.
+            session._extract = object()
+            session._normalize = object()
+            raise failure
+        return real(device)
+
+    monkeypatch.setattr(onset_mod, "_construct_models", fail_once)
+    with pytest.raises(error_type) as caught:
+        session.load()
+    assert caught.value is failure
+    assert session.status == "failed"
+    _assert_no_models(session)
+    for infer in (session.infer, session.detect_onsets):
+        with pytest.raises(RuntimeError, match="not loaded"):
+            infer(_synthetic_audio(), SR)
+    assert calls == 1
+    assert session.load() is session
+    assert session.status == "loaded"
+    session.load()
+    session.infer(_synthetic_audio(), SR)
+    assert calls == 2, "successful retry must remain load-once"
+    session.close()
