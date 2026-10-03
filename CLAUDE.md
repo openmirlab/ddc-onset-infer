@@ -127,9 +127,14 @@ Code and all weights ship under the same single **MIT** license -- no code/weigh
 - Python API (one-shot): `ddc_onset_infer.detect_onsets` / `compute_onset_salience` -- each
   spins up a throwaway `DDCOnsetSession` per call (full model construction every call).
 - Python API (resident): `ddc_onset_infer.DDCOnsetSession` -- load-once. `load()` builds the
-  three components once; `infer()`/`detect_onsets()` reuse them; `release()`/`close()` drop
-  them; `status`/`loaded`/`cache_info()`; context-manager. **The no-reload guarantee is the
-  point of the session** (the skey/lv-chordia gap) and is proven by
+  three components once; `infer()`/`detect_onsets()` require loaded models and reuse them.
+  `release()` drops references and permits reloading; `close()` is idempotent and terminal,
+  including after context exit or a body exception. `load()` and context entry on a closed
+  session raise before constructing models. Status values are `unloaded`, `loaded`,
+  `released`, `failed`, `closed`; failed/interrupted loads clear owned references and
+  re-raise, and can be retried. Successful load clears failure/release state. Lifecycle calls
+  are sequential, not thread-safe. `loaded`/`cache_info()` remain available after close.
+  **The no-reload guarantee is the point of the session** (the skey/lv-chordia gap) and is proven by
   `test_session_does_not_reload_across_calls` (counts `onset._construct_models` calls -- must
   be exactly 1 across multiple infer calls). The one-shot functions call the session, so there
   is only one inference implementation (`test_one_shot_matches_session`).
@@ -142,7 +147,7 @@ uv venv && uv pip install -e ".[dev,cli]"
 pytest tests/ -v
 ```
 
-38 tests, all CPU, no network. Covers: inference-only gate, device resolution, checkpoint
+The tests run on CPU without network. Covers: inference-only gate, device resolution, checkpoint
 integrity, session lifecycle + no-reload proof, threshold behavior, upstream placement parity,
 and a pinned onset regression on a real 8s drum clip (`tests/drums_8s.wav`, a slice of a
 demucs-separated stem). The golden onset list in `test_regression.py` was recorded on torch
@@ -155,11 +160,62 @@ discrete output safe to assert on any platform.
 - The wheel target must include `weights/*.bin` and `config/checkpoints.toml` as package data
   (`[tool.hatch.build] include = [...]`) -- verified by a clean-venv wheel install
   (`python -m build`, install the wheel, `verify_weights()` + `detect_onsets()`).
-- No GitHub push / repo creation yet -- local commits only, held for human sign-off
-  (constitution article 8).
+- The GitHub repository is `openmirlab/ddc-onset-infer`, private with default branch `main`
+  (verified via `gh api repos/openmirlab/ddc-onset-infer` on 2026-10-02). This statement does
+  not establish PyPI release status. Publication remains a separate action.
 
 ## Linting
 
 `ruff` (line-length 100, `select = ["E","F","I"]`, `ignore = ["E501"]`). The two verbatim
 model modules (`spectral.py`, `cnn.py`) had only their import blocks re-sorted by ruff -- no
 behavior change.
+
+## Lifecycle repair verification
+
+The pre-repair CPU fixture (`tests/fixtures/lifecycle_cpu.{json,npz}`) records source commit
+and hashes, Python/torch/numpy/scipy/soundfile versions, torch build configuration, CPU,
+thread count, real-input/zero-input hashes, and verified checkpoint hashes. It includes raw
+salience and music/DDR-threshold onsets for every difficulty on `tests/drums_8s.wav` and
+same-length exact silence. Its pytest guard skips explicitly on a different environment;
+the existing upstream total-error bound (<2e-3), exact difficulty counts, and pinned 28
+real onsets remain independent checks.
+
+```bash
+PYTHONPATH=src python tools/lifecycle_baseline.py     # exact recorded-environment replay
+pytest tests/test_session.py tests/test_regression.py tests/test_lifecycle_baseline.py -v
+pytest tests/ -v
+ruff check .
+python -m build                                   # wheel built from the sdist
+```
+
+To deliberately record a new baseline, run
+`PYTHONPATH=src python tools/lifecycle_baseline.py --record --source-commit ORIGINAL_COMMIT`
+in a clean original Git checkout before edits; review provenance and commit fixtures
+before changing runtime code. Never regenerate merely to make a failing parity test pass.
+
+The 2026-10-02 lifecycle repair checked `openmirlab-skills/plugins` for `ddc[-_]onset` and
+`DDCOnset`: no corresponding public skills entry existed, so none needed updating.
+
+## Continuous verification and source archives
+
+`.github/workflows/test.yml` runs on pull requests and pushes to main with read-only
+permissions and Python 3.10–3.13. It installs CPU Torch first, then `.[dev]` without an
+upgrade request; an explicit CUDA-build assertion catches accidental resolver replacement.
+Each version runs pytest, ruff, `python -m build` (wheel from sdist), reinstalls that wheel,
+and executes `tools/installed_smoke.py` from outside the checkout against the real drum
+fixture and exact silence. Failed jobs upload dependency versions, Torch environment details,
+and pytest results; investigate differences before changing the existing numerical bounds.
+
+Python 3.10 requires the conditional core `tomli` dependency for checkpoint configuration;
+3.11+ uses stdlib `tomllib`. Source archives include tests, fixtures, tools, and this file
+so verification can run after extraction; wheel runtime contents are unchanged. Archive
+replay allows absent Git provenance for the new run, while the committed fixture preserves
+the original source identity. Recording requires a clean Git checkout and an explicitly
+matching full `--source-commit`; it is rejected outside Git.
+
+To reproduce the installed-wheel smoke after installing the wheel plus the `cli` extra:
+
+```bash
+cd /tmp
+python /path/to/ddc-onset-infer/tools/installed_smoke.py /path/to/ddc-onset-infer/tests/drums_8s.wav
+```

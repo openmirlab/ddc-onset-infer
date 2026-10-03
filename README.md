@@ -178,9 +178,16 @@ with DDCOnsetSession(device="auto") as session:      # loads the model once
 ```
 
 `DDCOnsetSession(device=...).load()` constructs the model once; `infer()` / `detect_onsets()`
-reuse it across any number of calls; `release()` (aliased `close()`) drops it; `status`
-reports lifecycle state; `cache_info()` reports the bundled-weights integrity. The context
-manager loads on enter and releases on exit.
+reuse it across any number of calls. Construction is lazy: call `load()` before inference,
+or use the context manager. `release()` drops in-memory models and allows a later `load()`;
+`close()` is idempotent and permanently closes the session. Create a new session after closing.
+The context manager loads on enter and closes on exit, including when its body raises.
+
+`status` reports `"unloaded"`, `"loaded"`, `"released"`, `"failed"`, or `"closed"`.
+A failed or interrupted load clears model references, reports `"failed"`, and re-raises the
+original error; a later `load()` can retry. Inference requires `"loaded"` and never loads
+implicitly. `cache_info()` reports bundled-weight integrity; releasing or closing leaves
+those files intact. Sessions are intended for sequential use, not concurrent lifecycle calls.
 
 ### The onset threshold
 
@@ -259,6 +266,15 @@ The suite covers the inference-only gate, device resolution, the load-once sessi
 (including a no-reload-across-calls proof), threshold behavior, weight-checksum verification,
 and a pinned onset-detection regression against a real percussion clip. No network access or
 GPU is required; the weights and test fixtures are tracked in the repo.
+
+CPU lifecycle parity is also guarded by `pytest tests/test_lifecycle_baseline.py -v`: it
+compares all five difficulties on the real drum fixture and equal-length silence, skipping
+exact floating-point checks when the recorded numerical environment differs.
+
+GitHub CI runs tests, lint, wheel-from-sdist builds, and installed-wheel inference on
+Python 3.10–3.13 with CPU Torch. Source archives include the tests, fixtures, and verification
+tools; wheels contain the runtime and bundled model data. Failed CI runs retain dependency
+versions, Torch environment details, and pytest results for numerical-regression diagnosis.
 
 ---
 

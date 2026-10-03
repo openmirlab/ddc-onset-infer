@@ -2,6 +2,24 @@
 
 All notable changes to `ddc-onset-infer` are documented here.
 
+## [Unreleased]
+
+### Fixed
+- Declare the conditional `tomli` dependency needed to read checkpoint configuration on
+  Python 3.10.
+- `DDCOnsetSession.close()` now permanently closes the session, including on context exit;
+  use `release()` when models should be unloaded and loaded again later. Closed sessions
+  reject `load()` and context re-entry before model construction.
+- Failed or interrupted loads now clear owned model references, report `"failed"`, preserve
+  the original exception, and permit retry. Successful loading remains load-once.
+- Added committed CPU parity fixtures across all difficulty settings on real percussion
+  and exact silence, with numerical-environment guards and checkpoint provenance.
+
+### Added
+- Read-only CI for Python 3.10–3.13: CPU tests and lint, wheel-from-sdist builds, and real
+  model inference from the installed wheel, with diagnostics retained on failure.
+- Tests, fixtures, and verification tools in source archives; wheel contents are unchanged.
+
 ## [0.1.0] - 2026-07-20
 
 Initial openmirlab adoption of [chrisdonahue/ddc_onset](https://github.com/chrisdonahue/ddc_onset)

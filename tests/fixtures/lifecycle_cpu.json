@@ -1,0 +1,335 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "torch": "2.13.0+cu130",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "soundfile": "0.14.0",
+    "machine": "x86_64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13600K",
+    "device": "cpu",
+    "threads": 1,
+    "torch_config": "PyTorch built with:\n  - GCC 13.3\n  - C++ Version: 202002\n  - Intel(R) oneAPI Math Kernel Library Version 2024.2-Product Build 20240605 for Intel(R) 64 architecture applications\n  - Intel(R) MKL-DNN v3.12.0 (Git Hash 80afa71049cd69a3df32adcccb623b12cd7baa22)\n  - OpenMP 201511 (a.k.a. OpenMP 4.5)\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: AVX2\n  - CUDA Runtime 13.0\n  - NVCC architecture flags: -gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_90,code=sm_90;-gencode;arch=compute_100,code=sm_100;-gencode;arch=compute_120,code=sm_120\n  - CuDNN 92.0  (built against CUDA 13.2)\n  - Magma 2.6.1\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, COMMIT_SHA=cf30153c4c131c8164ee7798e5022d810682e2cb, CUDA_FLAGS= -DLIBCUDACXX_ENABLE_SIMPLIFIED_COMPLEX_OPERATIONS -Xfatbin -compress-all -DONNX_NAMESPACE=onnx_torch -gencode arch=compute_75,code=sm_75 -gencode arch=compute_80,code=sm_80 -gencode arch=compute_86,code=sm_86 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_120,code=sm_120 -Xcudafe --diag_suppress=cc_clobber_ignored,--diag_suppress=field_without_dll_interface,--diag_suppress=base_class_has_different_dll_interface,--diag_suppress=dll_interface_conflict_none_assumed,--diag_suppress=dll_interface_conflict_dllexport_assumed,--diag_suppress=bad_friend_decl --expt-relaxed-constexpr --expt-extended-lambda -Xfatbin -compress-all --threads 2 -compress-mode=size -Wno-deprecated-gpu-targets --expt-extended-lambda -DCUB_WRAPPED_NAMESPACE=at_cuda_detail -DDISABLE_CUSPARSE_DEPRECATED -DCUDA_HAS_FP16=1 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -DC10_NODEPRECATED, CUDA_VERSION=13.0, CUDNN_VERSION=9.20.0, CXX_COMPILER=/opt/rh/gcc-toolset-13/root/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DHAS_CUPTI -DUSE_FBGEMM -DUSE_MSLK -DUSE_PYTORCH_QNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=old-style-cast -faligned-new -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-dangling-reference -Wno-error=dangling-reference -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, TORCH_VERSION=2.13.0, USE_CUDA=1, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=ON, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n"
+  },
+  "inputs": {
+    "drums": {
+      "shape": [
+        352800
+      ],
+      "dtype": "float32",
+      "sr": 44100,
+      "sha256": "2b77d281d29d394260c9a281b6696081e1fc27e397063e0eeb82e0633a526eda",
+      "rms": 0.19415459500834725
+    },
+    "silence": {
+      "shape": [
+        352800
+      ],
+      "dtype": "float32",
+      "sr": 44100,
+      "sha256": "7a9c38df5318a026bd6fe76ebcb52bc8b125a56579b4b6dd913818b19f920957",
+      "rms": 0.0
+    }
+  },
+  "source_commit": "680ecfad14de84610f09a924cdddae57cba18345",
+  "source_sha256": {
+    "src/ddc_onset_infer/__about__.py": "91447944015cec709e8aa7655f7e9d64e1e4508e7023a57fe3746911c0fc6fed",
+    "src/ddc_onset_infer/__init__.py": "a470f490b30032cfbd773434d76046eb1b544e53dd260a9f2a34b9499b54f176",
+    "src/ddc_onset_infer/checkpoints.py": "6246679b63f2a0761c8e42440ecc822813aa1bea0938ffd3a41418e1afc04bf0",
+    "src/ddc_onset_infer/cli.py": "8272bc64b076abc2695c8752b0d7e0d479d3e9715c216e36879cd2bb711a9516",
+    "src/ddc_onset_infer/cnn.py": "8bc3a77e3dc7d3b62ad23d9b1f35206b27eef17c0994cb4e389d5c24490a3392",
+    "src/ddc_onset_infer/constants.py": "7cd06ecdf2cee7fb78a2bdd7c3fe0da295a94bfbe838d094be21d0afe2877474",
+    "src/ddc_onset_infer/device.py": "844f213d6f8cccb3633c0b7ce5b27484b0742c247740035eb816234632f6efe0",
+    "src/ddc_onset_infer/onset.py": "24a5701f8336f33be44693afd405963d7e2622ff1785b17a4557514555d18027",
+    "src/ddc_onset_infer/paths.py": "6845aa94a531cc927f0fbf9a7e843d138a17a14532141037f40429cc7b8af884",
+    "src/ddc_onset_infer/spectral.py": "9f51275c5e905a2eea14df8a88c9b75aa5e9517b43973df338a64ad5a6348bae"
+  },
+  "input_file_sha256": "8c6dcfc9fb8e1ae220c9c4c0fc48d95dc4e6e08a2e5cf47e095ba92d4a61e860",
+  "manifest_sha256": "e4200525a51d5de9cada43d312cc7f030244d2d48c351d66cd141bba2f3d1167",
+  "weights": {
+    "placement_cnn_ckpt_56000.bin": {
+      "sha256": "e4de4a843c2caf09c32934122e3c90803b47e16573a45468d5290db00aa955d3",
+      "size": 1296257
+    },
+    "spectrogram_extractor.bin": {
+      "sha256": "134bf528c1934698ea8742cfb69428936950d39fe476641f03bc0c090c8cc62b",
+      "size": 1177373
+    },
+    "spectrogram_normalizer.bin": {
+      "sha256": "72d1abd639559bb4b96c14c6d2c865c80a0bb165f4983a211646d7528d221169",
+      "size": 2363
+    }
+  },
+  "outputs": {
+    "drums_BEGINNER_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 0.018817770700873288
+    },
+    "drums_BEGINNER_onsets": {
+      "shape": [
+        1
+      ],
+      "dtype": "float64",
+      "finite": 1,
+      "nan": 0,
+      "rms": 1.86
+    },
+    "drums_BEGINNER_ddr_onsets": {
+      "shape": [
+        3
+      ],
+      "dtype": "float64",
+      "finite": 3,
+      "nan": 0,
+      "rms": 3.252060885038901
+    },
+    "drums_EASY_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 0.04576577458470628
+    },
+    "drums_EASY_onsets": {
+      "shape": [
+        12
+      ],
+      "dtype": "float64",
+      "finite": 12,
+      "nan": 0,
+      "rms": 5.2474493804133076
+    },
+    "drums_EASY_ddr_onsets": {
+      "shape": [
+        8
+      ],
+      "dtype": "float64",
+      "finite": 8,
+      "nan": 0,
+      "rms": 4.163829367301211
+    },
+    "drums_MEDIUM_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 0.07318372201568782
+    },
+    "drums_MEDIUM_onsets": {
+      "shape": [
+        16
+      ],
+      "dtype": "float64",
+      "finite": 16,
+      "nan": 0,
+      "rms": 5.023729316951701
+    },
+    "drums_MEDIUM_ddr_onsets": {
+      "shape": [
+        13
+      ],
+      "dtype": "float64",
+      "finite": 13,
+      "nan": 0,
+      "rms": 5.137361639536837
+    },
+    "drums_HARD_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 0.09861434218513808
+    },
+    "drums_HARD_onsets": {
+      "shape": [
+        19
+      ],
+      "dtype": "float64",
+      "finite": 19,
+      "nan": 0,
+      "rms": 5.089727011602054
+    },
+    "drums_HARD_ddr_onsets": {
+      "shape": [
+        16
+      ],
+      "dtype": "float64",
+      "finite": 16,
+      "nan": 0,
+      "rms": 5.0229709833922
+    },
+    "drums_CHALLENGE_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 0.1301922997772245
+    },
+    "drums_CHALLENGE_onsets": {
+      "shape": [
+        28
+      ],
+      "dtype": "float64",
+      "finite": 28,
+      "nan": 0,
+      "rms": 4.757054535859649
+    },
+    "drums_CHALLENGE_ddr_onsets": {
+      "shape": [
+        22
+      ],
+      "dtype": "float64",
+      "finite": 22,
+      "nan": 0,
+      "rms": 4.7927103738148755
+    },
+    "silence_BEGINNER_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 5.025271433494423e-08
+    },
+    "silence_BEGINNER_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_BEGINNER_ddr_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_EASY_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 1.9462512495489059e-07
+    },
+    "silence_EASY_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_EASY_ddr_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_MEDIUM_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 2.05203071775179e-07
+    },
+    "silence_MEDIUM_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_MEDIUM_ddr_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_HARD_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 5.500978531480776e-07
+    },
+    "silence_HARD_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_HARD_ddr_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_CHALLENGE_salience": {
+      "shape": [
+        802
+      ],
+      "dtype": "float32",
+      "finite": 802,
+      "nan": 0,
+      "rms": 1.3663971632494007e-06
+    },
+    "silence_CHALLENGE_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    },
+    "silence_CHALLENGE_ddr_onsets": {
+      "shape": [
+        0
+      ],
+      "dtype": "float64",
+      "finite": 0,
+      "nan": 0,
+      "rms": null
+    }
+  }
+}
