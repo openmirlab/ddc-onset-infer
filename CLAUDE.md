@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Distribution:** `ddc-onset-infer` is not on PyPI; repository access is required for the source installation in README.md.
+
 Guidance for Claude Code (or any agent) working in this repository.
 
 ## What this package is

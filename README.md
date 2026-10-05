@@ -130,14 +130,15 @@ API, both MIT). This clean MIT-on-both pairing is the reason this model was wort
 
 ## Install
 
-```bash
-pip install ddc-onset-infer
-# or
-uv add ddc-onset-infer
+`ddc-onset-infer` is not published on PyPI. With access to this repository,
+install from a clone:
 
-# optional extras:
-pip install "ddc-onset-infer[cli]"       # soundfile, for the command-line audio reader
-pip install "ddc-onset-infer[resample]"  # resampy, to auto-resample non-44.1kHz audio
+```bash
+git clone https://github.com/openmirlab/ddc-onset-infer.git
+cd ddc-onset-infer
+python -m pip install .
+# Optional: soundfile for CLI input and resampy for non-44.1 kHz audio
+python -m pip install ".[cli,resample]"
 ```
 
 ## Quick Start
