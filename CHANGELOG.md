@@ -4,6 +4,8 @@ All notable changes to `ddc-onset-infer` are documented here.
 
 ## [Unreleased]
 
+- Correct README installation guidance for the current Git-only distribution of `ddc-onset-infer`.
+
 ### Fixed
 - Declare the conditional `tomli` dependency needed to read checkpoint configuration on
   Python 3.10.
