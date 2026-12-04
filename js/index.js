@@ -4,15 +4,26 @@
 import {DEFAULT_THRESHOLD, FRAME_RATE, SAMPLE_RATE, extractFeatures, pickOnsets, validateFrontend} from './frontend.js';
 
 export {DEFAULT_THRESHOLD, FRAME_RATE, SAMPLE_RATE};
-// Publication metadata is filled with immutable HF revision and hashes after verification.
-export const MODEL = Object.freeze({repo: 'openmirlab/ddc-onset-onnx', revision: null, model: null, frontend: null});
+// Immutable model/DSP revision; public source snapshots may have later revisions.
+export const MODEL = Object.freeze({
+  repo: 'openmirlab/ddc-onset-onnx',
+  revision: 'f30b26179313a7507fced84afd1767c138993314',
+  model: Object.freeze({
+    url: 'https://huggingface.co/openmirlab/ddc-onset-onnx/resolve/f30b26179313a7507fced84afd1767c138993314/ddc.onnx',
+    sha256: '083c62ab98d0baded129c26da13fbee21574190e17e53ebcb69c33ff2c7d6d2e'
+  }),
+  frontend: Object.freeze({
+    url: 'https://huggingface.co/openmirlab/ddc-onset-onnx/resolve/f30b26179313a7507fced84afd1767c138993314/frontend.json',
+    sha256: '1d70a8e97c9528703aeb536aa280277243bd4f7a21f918ab503a07446d204717'
+  })
+});
 const HASH = /^[a-f0-9]{64}$/i;
 
 function abort(signal) {
   if (signal?.aborted) throw signal.reason instanceof Error ? signal.reason : new DOMException('The operation was aborted', 'AbortError');
 }
 function assetConfig(value, label) {
-  if (!value || typeof value.url !== 'string' || !value.url || !HASH.test(value.sha256 ?? '')) throw new TypeError(`${label} requires an explicit URL and SHA256; publication defaults are not yet installed`);
+  if (!value || typeof value.url !== 'string' || !value.url || !HASH.test(value.sha256 ?? '')) throw new TypeError(`${label} requires an explicit URL and SHA256`);
   return value;
 }
 async function fetchVerified(asset, fetchAsset, signal) {

@@ -9,13 +9,15 @@ required. Model difficulty is fixed to CHALLENGE; music threshold defaults to0.2
 
 The maintained Git repository is private. Public consumers use the sanitized,
 versioned `source.tar.gz` in `openmirlab/ddc-onset-onnx`, not private Git credentials.
-The HF model card and delivery receipt specify its immutable revision and SHA256.
-Set `SOURCE_REVISION` to that published source revision, verify the listed digest,
-then extract outside any existing checkout:
+The [HF model card](https://huggingface.co/openmirlab/ddc-onset-onnx) links the
+final sanitized source archive using its immutable revision and SHA256. Set
+`SOURCE_URL` and `SOURCE_SHA256` to that linked archive and digest, then extract
+outside any existing checkout. The source archive revision can differ from the
+model/DSP revision embedded in `MODEL`; do not substitute one for the other:
 
 ```sh
-curl -fL "https://huggingface.co/openmirlab/ddc-onset-onnx/resolve/${SOURCE_REVISION}/source.tar.gz" -o source.tar.gz
-sha256sum source.tar.gz
+curl -fL "$SOURCE_URL" -o source.tar.gz
+echo "$SOURCE_SHA256  source.tar.gz" | sha256sum --check -
 mkdir ddc-source
 tar -xzf source.tar.gz -C ddc-source
 mkdir -p public/vendor/ddc-onset
@@ -35,17 +37,17 @@ import { createDDCOnset } from './vendor/ddc-onset/index.js';
 
 ort.env.wasm.wasmPaths = '/ort/';
 ort.env.wasm.numThreads = 1;
-// Use the immutable model/frontend URLs and SHA256 values from the model card.
-const detector = createDDCOnset({ ort, model, frontend });
+// The entry downloads its pinned HF model and DSP assets and verifies SHA256.
+const detector = createDDCOnset({ ort });
 const result = await detector.analyze(pcm44100, { signal });
 console.log(result.onsets); // input-relative seconds
 await detector.dispose();
 ```
 
-Publication defaults are installed after the immutable artifact revision is known.
-Until then the explicit `model` and `frontend` arguments are required; no unpublished
-URL is represented as a working default. Each asset is `{url,sha256}`; custom URLs
-must provide matching SHA256. Corruption rejects before model creation.
+The default model and DSP assets are pinned to HF revision
+`f30b26179313a7507fced84afd1767c138993314`. Exported `MODEL` declares their exact
+URLs and SHA256. Optional `model`/`frontend` overrides each use `{url,sha256}`;
+custom URLs must provide matching SHA256. Corruption rejects before model creation.
 
 ## Results and lifecycle
 

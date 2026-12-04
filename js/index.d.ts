@@ -19,7 +19,7 @@ export interface DDCResult {
   threshold: number;
   difficulty: 'CHALLENGE';
 }
-export const MODEL: Readonly<{ repo: string; revision: string | null; model: Asset | null; frontend: Asset | null }>;
+export const MODEL: Readonly<{ repo: string; revision: string; model: Readonly<Asset>; frontend: Readonly<Asset> }>;
 export const SAMPLE_RATE: 44100;
 export const FRAME_RATE: 100;
 export const DEFAULT_THRESHOLD: 0.2;

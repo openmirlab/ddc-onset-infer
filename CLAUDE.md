@@ -245,7 +245,9 @@ canonical44100Hz PCM, verifies both model/DSP SHA256 before session creation,
 reuses sessions, serializes lifecycle calls, and permits reload after disposal.
 Input/output tensors are disposed even after invalid output. Failed loads permit
 retry. Synchronous frontend/ONNX cancellation limits are explicit in js/README.
-Default HF metadata is installed only after the root's actual publication receipt.
+Default HF model/DSP metadata is now pinned to
+`f30b26179313a7507fced84afd1767c138993314`, verified by anonymous download. Public
+source snapshots have an independently pinned revision linked in the HF model card.
 No code may silently follow HF main or invent an npm release.
 
 Verify from an environment with this source installed (or `PYTHONPATH=src`):

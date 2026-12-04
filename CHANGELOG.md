@@ -5,6 +5,8 @@ All notable changes to `ddc-onset-infer` are documented here.
 ## [Unreleased]
 
 ### Added
+- Immutable HF model/DSP defaults and source-card installation guidance; final
+  source archive identity remains separate from the model revision.
 - Verified staged ONNX exporter and exact browser DSP constants, with independent
   unpatched-reference comparisons and a real corrupted-graph refusal regression.
 - Standalone native ES-module DDC onset entry with declarations, integrity checks,

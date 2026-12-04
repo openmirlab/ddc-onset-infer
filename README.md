@@ -264,9 +264,11 @@ ONNX Runtime; no npm publication is required.
 
 The Git repository remains private. Public use is distributed through the
 sanitized, revision-pinned `source.tar.gz` alongside separately licensed ONNX/DSP
-artifacts in `openmirlab/ddc-onset-onnx`. The model card supplies exact source
-revision/digests and artifact URLs; [installation instructions](js/README.md)
-cover extraction, runtime copying, ORT/WASM assets, integrity and disposal.
+artifacts in `openmirlab/ddc-onset-onnx`. The model card links the final source
+archive with its exact revision/digest. The JS entry embeds the verified model/DSP
+URLs and digests at revision `f30b26179313a7507fced84afd1767c138993314`.
+[Installation instructions](js/README.md) cover extraction, runtime copying,
+ORT/WASM assets, integrity and disposal.
 Private historical audio fixtures are excluded from that public source snapshot.
 
 Export tooling is optional: install `.[onnx]` and run

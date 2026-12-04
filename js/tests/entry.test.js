@@ -21,7 +21,20 @@ function setup({badHash=false,failFetch=false,badOutput=false,runWait}={}) {
   const options={ort,model:{url:'model',sha256:badHash?'0'.repeat(64):sha(graph)},frontend:{url:'frontend',sha256:sha(frontend)},fetch:async url=>{state.fetches++;if(failFetch)throw Error('offline');return new Response(url==='model'?graph:frontend);}};
   return {state,options};
 }
-test('metadata never pretends a pending HF artifact is published',()=>assert.equal(MODEL.repo,'openmirlab/ddc-onset-onnx'));
+test('metadata pins verified published model and frontend assets',()=>{
+  assert.equal(MODEL.repo,'openmirlab/ddc-onset-onnx');
+  assert.match(MODEL.revision,/^[a-f0-9]{40}$/);
+  for(const asset of [MODEL.model,MODEL.frontend]){
+    assert.ok(asset.url.includes(`/resolve/${MODEL.revision}/`));
+    assert.match(asset.sha256,/^[a-f0-9]{64}$/);
+    assert.ok(Object.isFrozen(asset));
+  }
+});
+test('published defaults construct lazily without download',()=>{
+  const {options}=setup();let fetches=0;
+  createDDCOnset({ort:options.ort,fetch:()=>{fetches++;throw Error('unexpected download');}});
+  assert.equal(fetches,0);
+});
 test('invalid PCM and threshold reject before fetch/model work',async()=>{
   const {state,options}=setup(),entry=createDDCOnset(options);
   for(const audio of [[],new Float32Array(),Float32Array.of(NaN),Float32Array.of(Infinity)])await assert.rejects(entry.analyze(audio),TypeError);
