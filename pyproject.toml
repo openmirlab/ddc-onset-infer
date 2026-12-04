@@ -76,6 +76,8 @@ resample = ["resampy>=0.4.2"]
 # Audio-file reading for the CLI only. The importable API takes numpy arrays and needs no
 # audio reader, so soundfile stays out of core.
 cli = ["soundfile>=0.12.1"]
+# Export/verification tools only; ordinary inference never imports ONNX Runtime.
+onnx = ["torch>=2.5", "onnx>=1.17", "onnxruntime>=1.23.2", "soundfile>=0.12.1"]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
@@ -110,6 +112,7 @@ include = [
     "/CLAUDE.md",
     "/tests",
     "/tools",
+    "/js",
 ]
 
 [tool.hatch.build]

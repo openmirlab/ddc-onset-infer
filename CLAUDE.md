@@ -221,3 +221,47 @@ To reproduce the installed-wheel smoke after installing the wheel plus the `cli`
 cd /tmp
 python /path/to/ddc-onset-infer/tools/installed_smoke.py /path/to/ddc-onset-infer/tests/drums_8s.wav
 ```
+
+
+## Verified ONNX and JavaScript entry
+
+The new source is `tools/export_onnx.py` plus DOM-free `js/index.js`, `frontend.js`
+and the attributed FFT. Python runtime behavior, CHALLENGE default, threshold,
+weights and bundling stay unchanged. Export/ORT packages belong only to the
+`onnx` tool extra. Export compares independently loaded unpatched native inference;
+its staging directory is promoted only after all selected gates pass. Actual
+wrong-graph tests must refuse without changing an existing artifact directory.
+
+The private Git repository remains private. The public installation route is an
+explicitly allowlisted source snapshot hosted with immutable HF assets. Exclude
+historical recorded audio and derived lifecycle fixtures from that snapshot;
+`docs/public-source.md` is its sanitized root README. No visibility/history change
+is part of JS delivery. Public artifacts must carry the full private source SHA,
+public upstream SHA and public snapshot digest without claiming private commits
+are anonymously accessible.
+
+JavaScript factory `createDDCOnset({ort,model,frontend,...})` validates finite
+canonical44100Hz PCM, verifies both model/DSP SHA256 before session creation,
+reuses sessions, serializes lifecycle calls, and permits reload after disposal.
+Input/output tensors are disposed even after invalid output. Failed loads permit
+retry. Synchronous frontend/ONNX cancellation limits are explicit in js/README.
+Default HF model/DSP metadata is now pinned to
+`f30b26179313a7507fced84afd1767c138993314`, verified by anonymous download. Public
+source snapshots have an independently pinned revision linked in the HF model card.
+No code may silently follow HF main or invent an npm release.
+
+Verify from an environment with this source installed (or `PYTHONPATH=src`):
+
+```sh
+python -m pytest tests/onnx/test_export.py -v
+node --test js/tests/*.test.js
+npx --yes --package typescript tsc --noEmit --lib es2022,dom --module nodenext --moduleResolution nodenext js/index.d.ts
+python tools/export_onnx.py /path/to/exported-artifacts
+```
+
+Run full Python tests, ruff, wheel-from-sdist checks and the org README gate too.
+The public browser receipt must execute the actual source-copy entry, canonical
+PCM through frontend/model/picker, fresh native gold, repeat inference/disposal,
+load errors/integrity rejection and explicit cancellation boundaries. Publication
+and the final HF pin are coordinated outside the exporter; no runtime code reads
+workspace records or maintainer-local scratch paths.
