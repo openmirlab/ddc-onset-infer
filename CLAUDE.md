@@ -162,7 +162,7 @@ discrete output safe to assert on any platform.
 - The wheel target must include `weights/*.bin` and `config/checkpoints.toml` as package data
   (`[tool.hatch.build] include = [...]`) -- verified by a clean-venv wheel install
   (`python -m build`, install the wheel, `verify_weights()` + `detect_onsets()`).
-- The GitHub repository is `openmirlab/ddc-onset-infer`, private with default branch `main`
+- The GitHub repository is `openmirlab/ddc-onset-infer`, public with default branch `main`
   (verified via `gh api repos/openmirlab/ddc-onset-infer` on 2026-10-02). This statement does
   not establish PyPI release status. Publication remains a separate action.
 
@@ -232,13 +232,13 @@ weights and bundling stay unchanged. Export/ORT packages belong only to the
 its staging directory is promoted only after all selected gates pass. Actual
 wrong-graph tests must refuse without changing an existing artifact directory.
 
-The private Git repository remains private. The public installation route is an
-explicitly allowlisted source snapshot hosted with immutable HF assets. Exclude
+The owner authorized public GitHub visibility after the initial JS delivery.
+Public consumers may clone a reviewed commit and copy the JS runtime/notices.
+The earlier explicitly allowlisted HF source snapshot remains available. Exclude
 historical recorded audio and derived lifecycle fixtures from that snapshot;
-`docs/public-source.md` is its sanitized root README. No visibility/history change
-is part of JS delivery. Public artifacts must carry the full private source SHA,
-public upstream SHA and public snapshot digest without claiming private commits
-are anonymously accessible.
+`docs/public-source.md` is its sanitized root README. Public artifacts retain the
+full source SHA, public upstream SHA and public snapshot digest. Do not rewrite
+old snapshots or change model pins solely because repository visibility changed.
 
 JavaScript factory `createDDCOnset({ort,model,frontend,...})` validates finite
 canonical44100Hz PCM, verifies both model/DSP SHA256 before session creation,

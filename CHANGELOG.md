@@ -4,6 +4,10 @@ All notable changes to `ddc-onset-infer` are documented here.
 
 ## [Unreleased]
 
+### Changed
+- The owner made the source repository public. Document Git source-copy installs;
+  retain earlier sanitized HF archives and unchanged immutable model/DSP pins.
+
 ### Added
 - Immutable HF model/DSP defaults and source-card installation guidance; final
   source archive identity remains separate from the model revision.
@@ -11,8 +15,8 @@ All notable changes to `ddc-onset-infer` are documented here.
   unpatched-reference comparisons and a real corrupted-graph refusal regression.
 - Standalone native ES-module DDC onset entry with declarations, integrity checks,
   lazy model reuse, disposal/reload, failure retry and explicit abort boundaries.
-- Public source-snapshot installation documentation without publishing the private
-  repository or requiring an npm package; selected model behavior is unchanged.
+- Initial public source-snapshot installation documentation, before the later
+  GitHub visibility change; no npm package or model behavior change was required.
 
 
 - Correct README installation guidance for the current Git-only distribution of `ddc-onset-infer`.
