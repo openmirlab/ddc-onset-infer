@@ -12,7 +12,8 @@ Original source: `d02aad36297a90e00848c32f6492fad1b43b7912`. Code and bundled na
 checkpoints retain MIT. The browser ONNX and exact algorithmic frontend constants
 are separate immutable HF artifacts.
 
-Install native Python inference from this extracted directory with `pip install .`.
+The archive's top-level directory is `ddc-onset-source/`. Install native Python
+inference from that extracted directory with `pip install .`.
 It accepts finite mono float32 arrays at44100Hz; use the Python README/API docs
 from the upstream project for advanced processor behavior. Existing model default
 CHALLENGE difficulty and music onset threshold0.20 are preserved.

@@ -21,11 +21,15 @@ echo "$SOURCE_SHA256  source.tar.gz" | sha256sum --check -
 mkdir ddc-source
 tar -xzf source.tar.gz -C ddc-source
 mkdir -p public/vendor/ddc-onset
-cp -R ddc-source/js/. public/vendor/ddc-onset/
+cp -R ddc-source/ddc-onset-source/js/. public/vendor/ddc-onset/
+cp ddc-source/ddc-onset-source/LICENSE public/vendor/ddc-onset/LICENSE
 npm install onnxruntime-web@1.23.2
 mkdir -p public/ort
 cp node_modules/onnxruntime-web/dist/ort-wasm* public/ort/
 ```
+
+The archive has a `ddc-onset-source/` top-level directory; extraction above places
+it inside `ddc-source/`. Keep both the copied LICENSE and third-party notices.
 
 Serve `public/` using HTTP localhost or HTTPS. A bundler may instead import the
 whole `js/` directory; keep its adjacent modules and notices. `index.d.ts` supplies
