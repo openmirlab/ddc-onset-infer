@@ -254,6 +254,37 @@ on purpose.
 
 ---
 
+## Browser JavaScript and verified ONNX
+
+The standalone [JavaScript entry](js/README.md) accepts canonical finite mono
+float32 PCM at44,100Hz and returns the native100Hz salience curve plus onset
+frame indices/times. It owns the frontend and music peak picker; CHALLENGE
+model difficulty and the0.20 default threshold are preserved. The host supplies
+ONNX Runtime; no npm publication is required.
+
+The Git repository remains private. Public use is distributed through the
+sanitized, revision-pinned `source.tar.gz` alongside separately licensed ONNX/DSP
+artifacts in `openmirlab/ddc-onset-onnx`. The model card supplies exact source
+revision/digests and artifact URLs; [installation instructions](js/README.md)
+cover extraction, runtime copying, ORT/WASM assets, integrity and disposal.
+Private historical audio fixtures are excluded from that public source snapshot.
+
+Export tooling is optional: install `.[onnx]` and run
+`python tools/export_onnx.py /path/to/dedicated-output [audio files...]`.
+The exporter uses a separate model copy, checks the graph and compares all
+selected fixtures against a freshly loaded unpatched native pipeline. It promotes
+its staged model/DSP directory only after salience error<=1e-4 and identical
+native onset frames. Failure preserves a previous destination. Default verification
+uses original generated percussion with nonempty onsets and true silence;
+`--fixture-cache` adds the selected licensed real-music cases. ONNX tools are
+outside normal Python inference dependencies.
+
+The JS entry reuses loaded assets/session, supports disposal/reload and download
+retry, and validates inputs before expensive work. AbortSignal checks have explicit
+boundaries; synchronous FFT and ONNX execution are not promised interruptible.
+Only selected Chromium/ORT-Web1.23.2 WASM execution is measured. File decoding,
+downmix/resampling, mobile, WebGPU, streaming and Worker execution remain separate.
+
 ## Development
 
 ```bash

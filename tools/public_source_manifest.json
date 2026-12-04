@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "scope": "sanitized public source distribution; source owner remains private ddc-onset-infer",
+  "files": [
+    {
+      "source": "docs/public-source.md",
+      "archive": "README.md"
+    },
+    {
+      "source": "LICENSE",
+      "archive": "LICENSE"
+    },
+    {
+      "source": "pyproject.toml",
+      "archive": "pyproject.toml"
+    },
+    {
+      "source": "tools/export_onnx.py",
+      "archive": "tools/export_onnx.py"
+    },
+    {
+      "source": "tests/onnx/test_export.py",
+      "archive": "tests/onnx/test_export.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/__about__.py",
+      "archive": "src/ddc_onset_infer/__about__.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/__init__.py",
+      "archive": "src/ddc_onset_infer/__init__.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/checkpoints.py",
+      "archive": "src/ddc_onset_infer/checkpoints.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/cli.py",
+      "archive": "src/ddc_onset_infer/cli.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/cnn.py",
+      "archive": "src/ddc_onset_infer/cnn.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/config/checkpoints.toml",
+      "archive": "src/ddc_onset_infer/config/checkpoints.toml"
+    },
+    {
+      "source": "src/ddc_onset_infer/constants.py",
+      "archive": "src/ddc_onset_infer/constants.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/device.py",
+      "archive": "src/ddc_onset_infer/device.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/onset.py",
+      "archive": "src/ddc_onset_infer/onset.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/paths.py",
+      "archive": "src/ddc_onset_infer/paths.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/spectral.py",
+      "archive": "src/ddc_onset_infer/spectral.py"
+    },
+    {
+      "source": "src/ddc_onset_infer/weights/placement_cnn_ckpt_56000.bin",
+      "archive": "src/ddc_onset_infer/weights/placement_cnn_ckpt_56000.bin"
+    },
+    {
+      "source": "src/ddc_onset_infer/weights/spectrogram_extractor.bin",
+      "archive": "src/ddc_onset_infer/weights/spectrogram_extractor.bin"
+    },
+    {
+      "source": "src/ddc_onset_infer/weights/spectrogram_normalizer.bin",
+      "archive": "src/ddc_onset_infer/weights/spectrogram_normalizer.bin"
+    },
+    {
+      "source": "js/README.md",
+      "archive": "js/README.md"
+    },
+    {
+      "source": "js/THIRD_PARTY_NOTICES.md",
+      "archive": "js/THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "source": "js/frontend.js",
+      "archive": "js/frontend.js"
+    },
+    {
+      "source": "js/index.d.ts",
+      "archive": "js/index.d.ts"
+    },
+    {
+      "source": "js/index.js",
+      "archive": "js/index.js"
+    },
+    {
+      "source": "js/package.json",
+      "archive": "js/package.json"
+    },
+    {
+      "source": "js/spectral.js",
+      "archive": "js/spectral.js"
+    },
+    {
+      "source": "js/tests/entry.test.js",
+      "archive": "js/tests/entry.test.js"
+    }
+  ],
+  "excluded": [
+    "Git history",
+    ".git",
+    "tests/drums_8s.wav",
+    "tests/fixtures/lifecycle_cpu.npz",
+    "tests/fixtures/lifecycle_cpu.json",
+    "tests/short_essentia_feats_ref.npy",
+    "tests/short_essentia_feats_ref_ddc_placement_scores.pkl",
+    "all probe/media caches",
+    "maintainer-local filesystem paths"
+  ],
+  "notes": [
+    "Native original MIT checkpoint bytes are included for offline reproducible export; no recorded audio is included.",
+    "Root README maps from docs/public-source.md, not the private-repository maintenance README.",
+    "Learned weights are existing repository assets, not newly committed exports; derived ONNX/frontend artifacts remain outside source Git."
+  ]
+}

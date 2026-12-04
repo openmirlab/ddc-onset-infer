@@ -4,6 +4,15 @@ All notable changes to `ddc-onset-infer` are documented here.
 
 ## [Unreleased]
 
+### Added
+- Verified staged ONNX exporter and exact browser DSP constants, with independent
+  unpatched-reference comparisons and a real corrupted-graph refusal regression.
+- Standalone native ES-module DDC onset entry with declarations, integrity checks,
+  lazy model reuse, disposal/reload, failure retry and explicit abort boundaries.
+- Public source-snapshot installation documentation without publishing the private
+  repository or requiring an npm package; selected model behavior is unchanged.
+
+
 - Correct README installation guidance for the current Git-only distribution of `ddc-onset-infer`.
 
 ### Fixed
