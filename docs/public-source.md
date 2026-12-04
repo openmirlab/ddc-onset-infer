@@ -1,10 +1,11 @@
 # DDC onset source snapshot
 
 This sanitized snapshot exposes the maintained DDC inference source, verified ONNX
-export tool, generated percussion regression and JavaScript entry. The private
+export tool, generated percussion regression and JavaScript entry. The maintained
 repository's historical recordings and their derived fixtures are excluded.
 The source commit and this archive's SHA256 remain in the HF model card/receipt;
-the private Git history is not publicly accessible.
+the archive contains no Git history. The maintained repository is now public:
+https://github.com/openmirlab/ddc-onset-infer .
 
 The model is Chris Donahue's PyTorch port of Dance Dance Convolution, by Donahue,
 Lipton and McAuley (ICML2017): https://github.com/chrisdonahue/ddc_onset
@@ -32,5 +33,5 @@ verification to the original selected real-music cases. Export failure leaves
 an existing accepted destination unchanged.
 
 See `js/README.md` for JavaScript installation and usage. No npm package publication
-or existing private Git access is necessary for that source-copy route. The host
+or Git credentials are necessary for that source-copy route. The host
 owns media decoding/downmix/resampling; the entry owns frontend/model/peak picking.

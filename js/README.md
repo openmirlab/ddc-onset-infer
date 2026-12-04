@@ -7,8 +7,23 @@ required. Model difficulty is fixed to CHALLENGE; music threshold defaults to0.2
 
 ## Source-copy installation
 
-The maintained Git repository is private. Public consumers use the sanitized,
-versioned `source.tar.gz` in `openmirlab/ddc-onset-onnx`, not private Git credentials.
+The maintained [Git repository](https://github.com/openmirlab/ddc-onset-infer)
+is public. Clone it, select a reviewed source commit, then copy the JS modules
+and notices into your application:
+
+```sh
+git clone https://github.com/openmirlab/ddc-onset-infer.git
+git -C ddc-onset-infer checkout "$DDC_SOURCE_REVISION"
+mkdir -p public/vendor/ddc-onset
+cp -R ddc-onset-infer/js/. public/vendor/ddc-onset/
+cp ddc-onset-infer/LICENSE public/vendor/ddc-onset/LICENSE
+npm install onnxruntime-web@1.23.2
+mkdir -p public/ort
+cp node_modules/onnxruntime-web/dist/ort-wasm* public/ort/
+```
+
+Set `DDC_SOURCE_REVISION` to the reviewed commit in your delivery handoff.
+The earlier sanitized HF archive remains an alternative pinned installation:
 The [HF model card](https://huggingface.co/openmirlab/ddc-onset-onnx) links the
 final sanitized source archive using its immutable revision and SHA256. Set
 `SOURCE_URL` and `SOURCE_SHA256` to that linked archive and digest, then extract

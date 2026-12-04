@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "sanitized public source distribution; source owner remains private ddc-onset-infer",
+  "scope": "sanitized public source distribution; source owner is ddc-onset-infer",
   "files": [
     {
       "source": "docs/public-source.md",
@@ -124,7 +124,7 @@
   ],
   "notes": [
     "Native original MIT checkpoint bytes are included for offline reproducible export; no recorded audio is included.",
-    "Root README maps from docs/public-source.md, not the private-repository maintenance README.",
+    "Root README maps from docs/public-source.md, not the full-repository maintenance README.",
     "Learned weights are existing repository assets, not newly committed exports; derived ONNX/frontend artifacts remain outside source Git."
   ]
 }
