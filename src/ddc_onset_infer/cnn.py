@@ -9,14 +9,13 @@ unchanged from ``chrisdonahue/ddc_onset``; only this header was added for the ad
 Reads: torch · .constants · .paths
 """
 
-import pathlib
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .checkpoints import load_bundled_state_dict
 from .constants import Difficulty
-from .paths import WEIGHTS_DIR
 
 _NUM_MEL_BANDS = 80
 _NUM_FFT_FRAME_LENGTHS = 3
@@ -45,7 +44,7 @@ class SpectrogramNormalizer(nn.Module):
         )
         if load_moments:
             self.load_state_dict(
-                torch.load(pathlib.Path(WEIGHTS_DIR, "spectrogram_normalizer.bin"))
+                load_bundled_state_dict("spectrogram_normalizer.bin")
             )
 
     def forward(self, x: torch.Tensor):
@@ -77,7 +76,7 @@ class PlacementCNN(nn.Module):
         self.output = nn.Linear(128, 1)
         if load_pretrained_weights:
             self.load_state_dict(
-                torch.load(pathlib.Path(WEIGHTS_DIR, "placement_cnn_ckpt_56000.bin"))
+                load_bundled_state_dict("placement_cnn_ckpt_56000.bin")
             )
 
     def conv(self, x: torch.Tensor):

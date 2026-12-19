@@ -68,3 +68,32 @@ def test_missing_weight_detected(tmp_path, monkeypatch):
     monkeypatch.setattr(checkpoints, "WEIGHTS_DIR", fake_dir)
     with pytest.raises(FileNotFoundError, match="missing"):
         checkpoints.verify_weights()
+
+
+def test_bundled_state_dict_loads_every_file():
+    """The verified loader reads all three legacy-format files (torch 2.14+ refuses them
+    under weights_only=True)."""
+    import torch
+
+    for relpath in checkpoints.checkpoint_fingerprint():
+        state = checkpoints.load_bundled_state_dict(relpath)
+        assert state and all(isinstance(v, torch.Tensor) for v in state.values())
+
+
+def test_tampered_file_is_rejected_before_unpickling(tmp_path, monkeypatch):
+    """A file whose sha256 does not match must never reach torch.load."""
+    import shutil
+
+    import torch
+
+    fake_dir = tmp_path / "weights"
+    shutil.copytree(checkpoints.WEIGHTS_DIR, fake_dir)
+    (fake_dir / "spectrogram_normalizer.bin").write_bytes(b"corrupted")
+    monkeypatch.setattr(checkpoints, "WEIGHTS_DIR", fake_dir)
+
+    def fail(*args, **kwargs):
+        raise AssertionError("torch.load reached for an unverified file")
+
+    monkeypatch.setattr(torch, "load", fail)
+    with pytest.raises(checkpoints.ChecksumMismatchError, match="sha256 mismatch"):
+        checkpoints.load_bundled_state_dict("spectrogram_normalizer.bin")

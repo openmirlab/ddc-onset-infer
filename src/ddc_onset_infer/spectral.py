@@ -10,15 +10,14 @@ added for this adoption.
 Reads: torch · .constants · .paths
 """
 
-import pathlib
 from typing import Optional
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .checkpoints import load_bundled_state_dict
 from .constants import FRAME_RATE, SAMPLE_RATE
-from .paths import WEIGHTS_DIR
 
 _FEATS_HOP = SAMPLE_RATE // FRAME_RATE
 _FFT_FRAME_LENGTHS = [1024, 2048, 4096]
@@ -45,7 +44,7 @@ class SpectrogramExtractor(nn.Module):
             )
             setattr(self, "mel_{}".format(i), mel)
         self.load_state_dict(
-            torch.load(pathlib.Path(WEIGHTS_DIR, "spectrogram_extractor.bin"))
+            load_bundled_state_dict("spectrogram_extractor.bin")
         )
 
     def forward(

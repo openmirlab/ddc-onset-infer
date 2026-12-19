@@ -4,6 +4,12 @@ All notable changes to `ddc-onset-infer` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- Loading works on torch 2.14+, which refuses the bundled weights' legacy (pre-1.6)
+  format under `weights_only=True`. Each file's sha256 is now checked against
+  `checkpoints.toml` before it is loaded with `weights_only=False`; the files stay
+  upstream's original bytes, and a mismatching file never reaches `torch.load`.
+
 ### Changed
 - The owner made the source repository public. Document Git source-copy installs;
   retain earlier sanitized HF archives and unchanged immutable model/DSP pins.
