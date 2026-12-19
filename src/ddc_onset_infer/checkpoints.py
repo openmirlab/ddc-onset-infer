@@ -70,6 +70,34 @@ def checkpoint_fingerprint() -> dict[str, str]:
     return {entry["path"]: entry["sha256"] for entry in _files_table()}
 
 
+def load_bundled_state_dict(relpath: str) -> dict:
+    """Verify one bundled weight file against its pinned sha256, then load its state dict.
+
+    The three files are upstream's original bytes in torch's legacy (pre-1.6, non-zip)
+    format, which torch 2.14+ refuses to read with ``weights_only=True``. Loading them with
+    ``weights_only=False`` is safe only because the hash check below proves the bytes are
+    exactly the reviewed upstream files, whose pickles reference nothing but
+    ``collections.OrderedDict``, ``torch.FloatStorage`` and
+    ``torch._utils._rebuild_tensor_v2``.
+
+    :raises FileNotFoundError: if the file is missing.
+    :raises ChecksumMismatchError: if its sha256 does not match checkpoints.toml.
+    """
+    expected = checkpoint_fingerprint()[relpath]
+    path = weight_path(relpath)
+    if not path.exists():
+        raise FileNotFoundError(f"bundled weight {relpath!r} missing at {path} -- broken install?")
+    actual = _sha256_of(path)
+    if actual != expected:
+        raise ChecksumMismatchError(
+            f"bundled weight {relpath!r} sha256 mismatch: expected {expected}, "
+            f"got {actual} -- the file was modified or corrupted."
+        )
+    import torch
+
+    return torch.load(path, map_location="cpu", weights_only=False)
+
+
 def verify_weights() -> dict[str, Path]:
     """Hash every bundled weight file and check it against its pinned sha256.
 
